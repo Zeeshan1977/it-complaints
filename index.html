@@ -2,8 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KCON IT Complaints Portal — Karachi College of Nursing</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KCON IT Support App — Karachi College of Nursing</title>
+
+  <!-- PWA App Meta Tags (Android Chrome, Edge & iPhone/iPad Safari Home Screen App) -->
+  <meta name="application-name" content="KCON IT Support" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KCON IT Support" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#022c22" />
+  <link rel="icon" href="images.jfif" />
+  <link rel="apple-touch-icon" href="images.jfif" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -37,6 +49,7 @@
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #f1f5f9;
       color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .mono-id {
@@ -67,7 +80,7 @@
 <body class="min-h-screen flex flex-col antialiased selection:bg-emerald-600 selection:text-white">
 
   <!-- =====================================================================
-       TOP INSTITUTIONAL HEADER WITH KCON LOGO & WHATSAPP ALERT BAR
+       TOP INSTITUTIONAL HEADER WITH KCON LOGO, INSTALL APP & WHATSAPP BAR
        ===================================================================== -->
   <header class="bg-gradient-to-r from-kcon-950 via-kcon-900 to-slate-900 text-white border-b border-kcon-800/70 shadow-md">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -93,12 +106,12 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-              Step 1 • Complaints Portal
+              Web &amp; Mobile App
             </span>
             <span class="text-xs text-emerald-200/80 font-medium">Karachi College of Nursing</span>
           </div>
           <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white mt-0.5">
-            KCON IT Support &amp; Complaints Desk
+            KCON IT Support &amp; Complaints
           </h1>
           <p class="text-xs sm:text-sm text-slate-300">
             Report lab, network, exam portal, intercom (PABX), or CCTV faults — instant WhatsApp alert to IT
@@ -106,17 +119,30 @@
         </div>
       </div>
 
-      <!-- Right: WhatsApp Officer Quick Status & Settings Trigger -->
-      <div class="flex flex-wrap items-center gap-2.5 self-start md:self-center">
+      <!-- Right: Install App Button + WhatsApp Officer Status & Settings -->
+      <div class="flex flex-wrap items-center gap-2 self-start md:self-center">
+        <!-- 1-Tap Install App Button -->
+        <button
+          type="button"
+          id="install-app-btn"
+          onclick="triggerAppInstall()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-md shadow-emerald-950/30 transition cursor-pointer"
+          title="Install KCON IT Support onto your phone's Home Screen"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span id="install-app-btn-label">Install App</span>
+        </button>
+
         <button
           type="button"
           onclick="openWaModal()"
-          class="group inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-400/40 text-emerald-100 text-xs sm:text-sm font-medium transition cursor-pointer"
+          class="group inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-400/40 text-emerald-100 text-xs sm:text-sm font-medium transition cursor-pointer"
           title="Configure IT Officer WhatsApp number & auto-open behavior"
         >
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span class="text-emerald-200">IT WhatsApp:</span>
-          <span id="header-wa-number" class="mono-id font-semibold text-white">03333203051 (+92 333 3203051)</span>
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="header-wa-number" class="mono-id font-semibold text-white">03333203051</span>
           <span id="header-wa-mode" class="text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/30 text-emerald-100 font-semibold">
             Auto ON
           </span>
@@ -126,12 +152,13 @@
           type="button"
           onclick="openWaModal()"
           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+          title="WhatsApp & Logo Settings"
         >
           <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
-          <span>Alert Settings</span>
+          <span class="hidden sm:inline">Settings</span>
         </button>
       </div>
 
@@ -519,6 +546,81 @@
   </div>
 
   <!-- =====================================================================
+       INSTALL APP GUIDE MODAL (FOR IPHONE SAFARI & ANDROID CHROME)
+       ===================================================================== -->
+  <div
+    id="install-guide-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="install-modal-title"
+  >
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-kcon-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img
+            src="images.jfif"
+            alt="KCON App Icon"
+            class="w-9 h-9 rounded-full object-cover bg-white border border-emerald-400"
+            onerror="handleLogoLoadError(this)"
+          />
+          <div>
+            <h3 id="install-modal-title" class="font-bold text-base">Install KCON IT Support App</h3>
+            <p class="text-[11px] text-emerald-200">Adds the KCON App Icon to your Home Screen</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="closeInstallModal()"
+          class="text-emerald-200 hover:text-white text-lg font-bold px-2 cursor-pointer"
+          aria-label="Close install guide"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs sm:text-sm text-slate-700">
+        <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-1.5">
+          <div class="font-bold text-kcon-950 flex items-center gap-1.5">
+            <span>🤖</span>
+            <span>Android (Chrome / Edge)</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Tap the <strong>⋮ (3 dots)</strong> menu in the top-right corner of Chrome → tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong> → tap <strong>Install</strong>.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="font-bold text-slate-900 flex items-center gap-1.5">
+            <span>🍎</span>
+            <span>iPhone / iPad (Safari)</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Tap the <strong>Share (↑)</strong> icon at the bottom of Safari → scroll down and tap <strong>"Add to Home Screen"</strong> → tap <strong>Add</strong>.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button
+            type="button"
+            onclick="copyPortalShareLink()"
+            class="px-4 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-kcon-950 text-xs font-bold transition cursor-pointer"
+          >
+            Copy App Link to Share
+          </button>
+          <button
+            type="button"
+            onclick="closeInstallModal()"
+            class="px-4 py-2 rounded-xl bg-kcon-700 hover:bg-kcon-800 text-white text-xs font-bold transition cursor-pointer"
+          >
+            Got It
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
        WHATSAPP & LOGO SETTINGS MODAL
        ===================================================================== -->
   <div
@@ -557,7 +659,7 @@
           <input
             type="tel"
             id="wa-phone-input"
-            placeholder="e.g., 03001234567 or 923001234567"
+            placeholder="e.g., 03333203051 or 923333203051"
             class="mono-id w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm"
           />
           <p class="text-[11px] text-slate-500 mt-1">
@@ -632,15 +734,126 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- =====================================================================
-       APPLICATION LOGIC
+       APPLICATION LOGIC & PWA INSTALLER
        ===================================================================== -->
   <script>
-    // Storage keys for Step 1 Complaints Portal
+    // Storage keys
     const STORAGE_TICKETS_KEY = 'kcon_step1_complaints_v2';
     const STORAGE_WA_KEY = 'kcon_step1_wa_config_v2';
     const STORAGE_LOGO_KEY = 'kcon_step1_logo_src_v2';
     const DEFAULT_LOGO_SRC = 'images.jfif';
     const DEFAULT_WA_PHONE = '923333203051';
+
+    let deferredInstallPrompt = null;
+
+    // Register dynamic Web App Manifest + Service Worker for native Home Screen installation
+    function setupPwaAppSupport() {
+      try {
+        const baseUrl = window.location.href.split('#')[0].split('?')[0];
+        const baseDir = baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1);
+        const iconUrl = baseDir + 'images.jfif';
+
+        const manifestObj = {
+          name: 'KCON IT Support & Complaints',
+          short_name: 'KCON IT',
+          description: 'Karachi College of Nursing IT Support & Complaints App',
+          start_url: baseUrl,
+          scope: baseDir,
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#022c22',
+          theme_color: '#022c22',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/jpeg', purpose: 'any maskable' },
+            { src: iconUrl, sizes: '512x512', type: 'image/jpeg', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const linkEl = document.getElementById('pwa-manifest-link');
+        if (linkEl) linkEl.href = manifestUrl;
+
+        // Lightweight offline cache worker
+        if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+          const swCode = `
+            const CACHE = 'kcon-it-pwa-v1';
+            self.addEventListener('install', (e) => {
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (e) => {
+              e.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(
+                fetch(e.request)
+                  .then((res) => {
+                    const copy = res.clone();
+                    caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
+                    return res;
+                  })
+                  .catch(() => caches.match(e.request))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      } catch (err) {
+        console.warn('PWA setup notice:', err);
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const lbl = document.getElementById('install-app-btn-label');
+      if (lbl) lbl.textContent = 'Install App Now';
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('install-app-btn');
+      if (btn) btn.classList.add('hidden');
+      showToast('KCON IT Support App installed on your device!');
+    });
+
+    async function triggerAppInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+        }
+        return;
+      }
+      // Show clear 1-tap guide for iPhone Safari or Android Chrome
+      const modal = document.getElementById('install-guide-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeInstallModal() {
+      const modal = document.getElementById('install-guide-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function copyPortalShareLink() {
+      const url = window.location.href.split('#')[0];
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast('App link copied! Paste in KCON WhatsApp groups.');
+        }).catch(() => {});
+      }
+    }
+
     // IT Complaint Categories tailored for KCON (including Intercom/PABX & CCTV)
     const CATEGORIES = [
       {
@@ -744,6 +957,7 @@
 
     // Initialize portal on DOM ready
     document.addEventListener('DOMContentLoaded', () => {
+      setupPwaAppSupport();
       loadLogoPreference();
       loadWaConfig();
       loadComplaints();
@@ -778,7 +992,6 @@
     function handleLogoLoadError(imgEl) {
       if (imgEl.dataset.fallbackApplied) return;
       imgEl.dataset.fallbackApplied = '1';
-      // Clean inline SVG crest fallback if local file is missing during preview
       const svgFallback = encodeURIComponent(`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
           <circle cx="50" cy="50" r="48" fill="#065f46" stroke="#10b981" stroke-width="3"/>
@@ -827,7 +1040,6 @@
     function normalizePhone(rawPhone) {
       const digits = String(rawPhone || '').replace(/\D/g, '');
       if (!digits) return '';
-      // Convert 03XXXXXXXXX (11 digits) to 923XXXXXXXXX
       if (digits.startsWith('03') && digits.length === 11) {
         return '92' + digits.slice(1);
       }
@@ -863,8 +1075,10 @@
     }
 
     function updateWaHeaderBadge() {
+      const digits = normalizePhone(waConfig.phone) || DEFAULT_WA_PHONE;
+      const shortLocal = digits.startsWith('92') && digits.length === 12 ? '0' + digits.slice(2) : '+' + digits;
       const displayPhone = formatDisplayPhone(waConfig.phone);
-      document.getElementById('header-wa-number').textContent = displayPhone;
+      document.getElementById('header-wa-number').textContent = shortLocal;
       document.getElementById('submit-target-phone').textContent = displayPhone;
       const modeBadge = document.getElementById('header-wa-mode');
       modeBadge.textContent = waConfig.autoOpen ? 'Auto ON' : 'Manual';
@@ -1093,7 +1307,6 @@
       const selected = document.querySelector('input[name="reporterRole"]:checked');
       const role = selected ? selected.value : 'Faculty / Admin Staff';
 
-      // Highlight selected role card
       document.querySelectorAll('.role-option').forEach(label => {
         const isSelected = label.dataset.role === role;
         label.className = isSelected
@@ -1134,7 +1347,6 @@
       const url = buildWhatsAppUrl(ticket);
       const win = window.open(url, '_blank', 'noopener,noreferrer');
       if (!win) {
-        // Fallback if pop-up window was blocked by browser
         window.location.href = url;
       }
     }
