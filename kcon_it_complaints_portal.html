@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KCON IT Complaints Portal — Karachi College of Nursing</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            kcon: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .mono-id {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Subtle emblem ring & elevation */
+    .logo-ring {
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25), 0 8px 20px -4px rgba(6, 78, 59, 0.35);
+    }
+
+    /* Toast notification animation */
+    @keyframes slideUpToast {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .toast-anim {
+      animation: slideUpToast 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-600 selection:text-white">
+
+  <!-- =====================================================================
+       TOP INSTITUTIONAL HEADER WITH KCON LOGO & WHATSAPP ALERT BAR
+       ===================================================================== -->
+  <header class="bg-gradient-to-r from-kcon-950 via-kcon-900 to-slate-900 text-white border-b border-kcon-800/70 shadow-md">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+
+      <!-- Left: KCON Emblem + Portal Title -->
+      <div class="flex items-center gap-3.5 sm:gap-4">
+        <div class="relative shrink-0">
+          <img
+            id="header-kcon-logo"
+            src="images.jfif"
+            alt="Karachi College of Nursing (KCON) Logo"
+            class="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover bg-white logo-ring border-2 border-emerald-400/80"
+            onerror="handleLogoLoadError(this)"
+          />
+          <span
+            title="Official KCON Emblem"
+            class="hidden sm:flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-extrabold absolute -bottom-0.5 -right-0.5 ring-2 ring-kcon-950"
+          >
+            ✓
+          </span>
+        </div>
+
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+              Step 1 • Complaints Portal
+            </span>
+            <span class="text-xs text-emerald-200/80 font-medium">Karachi College of Nursing</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white mt-0.5">
+            KCON IT Support &amp; Complaints Desk
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300">
+            Report lab, network, exam portal, intercom (PABX), or CCTV faults — instant WhatsApp alert to IT
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: WhatsApp Officer Quick Status & Settings Trigger -->
+      <div class="flex flex-wrap items-center gap-2.5 self-start md:self-center">
+        <button
+          type="button"
+          onclick="openWaModal()"
+          class="group inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-400/40 text-emerald-100 text-xs sm:text-sm font-medium transition cursor-pointer"
+          title="Configure IT Officer WhatsApp number & auto-open behavior"
+        >
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-emerald-200">IT WhatsApp:</span>
+          <span id="header-wa-number" class="mono-id font-semibold text-white">03333203051 (+92 333 3203051)</span>
+          <span id="header-wa-mode" class="text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/30 text-emerald-100 font-semibold">
+            Auto ON
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onclick="openWaModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Alert Settings</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN PORTAL WORKSPACE
+       ===================================================================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- =====================================================================
+         MAIN COMPLAINT SUBMISSION FORM CARD
+         ===================================================================== -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+      <!-- Form Header Strip with KCON Crest Accent -->
+      <div class="px-5 sm:px-7 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <img
+            src="images.jfif"
+            alt="KCON Crest"
+            class="w-9 h-9 rounded-full object-cover border border-emerald-600/40 bg-white shrink-0"
+            onerror="handleLogoLoadError(this)"
+          />
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">New IT Complaint Form</h2>
+            <p class="text-xs text-slate-500">Only <span class="text-emerald-800 font-semibold">Department / Wing</span>, <span class="text-emerald-800 font-semibold">Contact</span>, and <span class="text-emerald-800 font-semibold">Issue Description</span> are required (no Employee or Student ID needed).</p>
+          </div>
+        </div>
+        <div class="text-xs text-slate-500 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+          <span>Department auto-included in WhatsApp alert</span>
+        </div>
+      </div>
+
+      <form id="complaint-form" onsubmit="handleFormSubmit(event)" novalidate class="p-5 sm:p-7 space-y-7">
+
+        <!-- STEP A: REPORTER ROLE -->
+        <div class="space-y-3">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+            1. Who is submitting this complaint? <span class="text-rose-600">*</span>
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" role="radiogroup" aria-label="Reporter Type">
+            <label class="relative flex items-start gap-3 p-3.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/60 cursor-pointer transition role-option" data-role="Faculty / Admin Staff">
+              <input type="radio" name="reporterRole" value="Faculty / Admin Staff" checked onchange="onRoleChange()" class="mt-0.5 accent-emerald-700" />
+              <div>
+                <div class="text-sm font-bold text-slate-900">Faculty / Admin Staff</div>
+                <div class="text-xs text-slate-500">Teaching faculty, office &amp; admin</div>
+              </div>
+            </label>
+
+            <label class="relative flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 cursor-pointer transition role-option" data-role="Student (Computer / Exam Lab)">
+              <input type="radio" name="reporterRole" value="Student (Computer / Exam Lab)" onchange="onRoleChange()" class="mt-0.5 accent-emerald-700" />
+              <div>
+                <div class="text-sm font-bold text-slate-900">Student (Lab / Exam)</div>
+                <div class="text-xs text-slate-500">BSN / Nursing lab &amp; exam sessions</div>
+              </div>
+            </label>
+
+            <label class="relative flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 cursor-pointer transition role-option" data-role="Internal IT Logging">
+              <input type="radio" name="reporterRole" value="Internal IT Logging" onchange="onRoleChange()" class="mt-0.5 accent-emerald-700" />
+              <div>
+                <div class="text-sm font-bold text-slate-900">Internal IT Logging</div>
+                <div class="text-xs text-slate-500">Patrol, CCTV, PABX &amp; server checks</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- STEP B: DEPARTMENT & CONTACT DETAILS (NO EMPLOYEE OR STUDENT ID) -->
+        <div class="space-y-4 pt-2 border-t border-slate-100">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">
+            2. Department / Wing &amp; Contact Details
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- Department / Wing (Primary Required Identity/Location Field) -->
+            <div>
+              <label for="departmentSelect" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                Department / Wing <span class="text-rose-600">*</span>
+              </label>
+              <select
+                id="departmentSelect"
+                name="departmentSelect"
+                onchange="onDepartmentChange()"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-400/80 bg-emerald-50/30 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-medium text-slate-900 transition"
+              >
+                <option value="Computer Lab 1">Computer Lab 1</option>
+                <option value="Computer Lab 2 / CBT Exam Lab">Computer Lab 2 / CBT Exam Lab</option>
+                <option value="Principal / Director Office">Principal / Director Office</option>
+                <option value="Nursing Faculty Wing">Nursing Faculty Wing</option>
+                <option value="Administration & Accounts">Administration &amp; Accounts</option>
+                <option value="Library & Reading Hall">Library &amp; Reading Hall</option>
+                <option value="Lecture Halls & Skills Lab">Lecture Halls &amp; Skills Lab</option>
+                <option value="Server Room / MDF / PABX">Server Room / MDF / PABX</option>
+                <option value="Reception / Security / CCTV Gate">Reception / Security / CCTV Gate</option>
+                <option value="Hostel / Campus Grounds">Hostel / Campus Grounds</option>
+                <option value="CUSTOM">Other / Custom Department...</option>
+              </select>
+            </div>
+
+            <!-- Reporter Name (Optional) -->
+            <div>
+              <label for="fullName" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                Your Name <span class="text-xs font-normal text-slate-400">(Optional)</span>
+              </label>
+              <input
+                type="text"
+                id="fullName"
+                name="fullName"
+                placeholder="e.g., Ayesha Khan or leave blank"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm transition"
+              />
+            </div>
+
+            <!-- Phone / Intercom Extension -->
+            <div>
+              <label for="contactInfo" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                Mobile or Intercom Ext. <span class="text-rose-600">*</span>
+              </label>
+              <input
+                type="text"
+                id="contactInfo"
+                name="contactInfo"
+                required
+                placeholder="e.g., Ext. 108 or 0333-3203051"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm transition"
+              />
+            </div>
+          </div>
+
+          <!-- Custom Department Input (Shown when "CUSTOM" is selected) -->
+          <div id="custom-department-wrap" class="hidden max-w-md">
+            <label for="customDepartment" class="block text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1">
+              Specify Department / Room Name <span class="text-rose-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="customDepartment"
+              placeholder="e.g., Clinical Simulation Room B-2"
+              class="w-full px-3.5 py-2 rounded-xl border border-emerald-400 bg-emerald-50/40 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm transition"
+            />
+          </div>
+        </div>
+
+        <!-- STEP C: COMPLAINT CATEGORY & DYNAMIC DEVICE/ASSET FIELDS -->
+        <div class="space-y-4 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">
+              3. IT Issue Category &amp; Device / Asset Details <span class="text-rose-600">*</span>
+            </h3>
+            <span id="active-category-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">
+              PC / Lab Workstation Hardware
+            </span>
+          </div>
+
+          <!-- Category Selector Grid -->
+          <div id="category-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" role="listbox" aria-label="IT Complaint Categories">
+            <!-- Populated via JS -->
+          </div>
+
+          <!-- Dynamic Asset & Symptom Box -->
+          <div class="bg-slate-50 border border-slate-200/90 rounded-xl p-4 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label id="assetPrimaryLabel" for="assetPrimary" class="block text-sm font-semibold text-slate-800 mb-1">
+                  Workstation / PC ID
+                </label>
+                <input
+                  type="text"
+                  id="assetPrimary"
+                  placeholder="e.g., LAB1-PC-12"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm transition"
+                />
+              </div>
+
+              <div>
+                <label id="assetSecondaryLabel" for="assetSecondary" class="block text-sm font-semibold text-slate-800 mb-1">
+                  Hardware Model / Component
+                </label>
+                <input
+                  type="text"
+                  id="assetSecondary"
+                  placeholder="e.g., Dell OptiPlex, No Display, Keyboard"
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm transition"
+                />
+              </div>
+            </div>
+
+            <!-- Quick Symptom Chips -->
+            <div>
+              <span class="block text-xs font-semibold text-slate-500 mb-2">
+                Quick Symptom Tags (tap to append to description):
+              </span>
+              <div id="symptom-chips" class="flex flex-wrap gap-1.5">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP D: PRIORITY & DETAILED DESCRIPTION -->
+        <div class="space-y-4 pt-2 border-t border-slate-100">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Priority Selector -->
+            <div class="lg:col-span-4 space-y-2">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                4. Priority Level <span class="text-rose-600">*</span>
+              </label>
+              <div class="grid grid-cols-2 gap-2" id="priority-group">
+                <button type="button" data-prio="Low" onclick="selectPriority('Low')" class="prio-btn px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:border-slate-300 transition cursor-pointer">
+                  Low
+                </button>
+                <button type="button" data-prio="Medium" onclick="selectPriority('Medium')" class="prio-btn px-3 py-2 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-900 text-xs font-bold transition cursor-pointer">
+                  Medium
+                </button>
+                <button type="button" data-prio="High" onclick="selectPriority('High')" class="prio-btn px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:border-orange-300 transition cursor-pointer">
+                  High
+                </button>
+                <button type="button" data-prio="Critical" onclick="selectPriority('Critical')" class="prio-btn px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:border-rose-300 transition cursor-pointer">
+                  Critical (Exam / Outage)
+                </button>
+              </div>
+              <p id="priority-hint" class="text-[11px] text-slate-500">
+                Standard department issue; addressed during regular IT rounds.
+              </p>
+            </div>
+
+            <!-- Detailed Description -->
+            <div class="lg:col-span-8 space-y-1.5">
+              <label for="description" class="block text-sm font-semibold text-slate-800">
+                Describe the IT Problem <span class="text-rose-600">*</span>
+              </label>
+              <textarea
+                id="description"
+                name="description"
+                rows="4"
+                required
+                placeholder="Explain what is happening, error messages, exact room/seat/camera/extension number, and when it started..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm transition resize-y"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBMIT BAR -->
+        <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="text-xs text-slate-500">
+            Submitting saves a local ticket receipt, opens a confirmation modal, and launches WhatsApp to <strong id="submit-target-phone" class="text-slate-800 mono-id">03333203051 (+92 333 3203051)</strong> with your department.
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <button
+              type="button"
+              onclick="resetComplaintForm()"
+              class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition cursor-pointer"
+            >
+              Clear Form
+            </button>
+            <button
+              type="submit"
+              class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-kcon-700 hover:bg-kcon-800 active:bg-kcon-900 text-white text-sm font-bold shadow-md shadow-emerald-900/15 transition cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              </svg>
+              <span>Submit &amp; Send via WhatsApp</span>
+            </button>
+          </div>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- =====================================================================
+         RECENT SUBMISSIONS STRIP ON THIS DEVICE
+         ===================================================================== -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+      <div class="px-5 sm:px-7 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">Recent Complaints on This Device</h2>
+          <p class="text-xs text-slate-500">Quick receipts with one-tap WhatsApp resend including department</p>
+        </div>
+        <span id="recent-count-badge" class="mono-id text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">
+          0 Logged
+        </span>
+      </div>
+      <div id="recent-submissions-list" class="p-5 sm:p-7 divide-y divide-slate-100">
+        <!-- Populated via JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       CONFIRMATION & WHATSAPP DISPATCH MODAL
+       ===================================================================== -->
+  <div
+    id="confirmation-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="conf-modal-title"
+    aria-live="polite"
+  >
+    <div class="bg-white rounded-2xl max-w-2xl w-full border-2 border-emerald-500/60 shadow-2xl overflow-hidden my-auto">
+      <div class="bg-gradient-to-r from-emerald-700 to-kcon-800 px-5 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center font-bold text-sm">✓</span>
+          <div>
+            <h2 id="conf-modal-title" class="text-sm sm:text-base font-bold">Complaint Logged &amp; WhatsApp Dispatch Ready</h2>
+            <p id="conf-subtitle" class="text-xs text-emerald-100">Ticket ID generated and saved locally.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="conf-ticket-badge" class="mono-id text-xs sm:text-sm font-bold px-3 py-1 rounded-lg bg-slate-950/35 border border-white/20">
+            KCON-IT-0000
+          </span>
+          <button
+            type="button"
+            onclick="dismissConfirmation()"
+            class="text-emerald-100 hover:text-white text-lg font-bold px-2 cursor-pointer"
+            aria-label="Close confirmation modal"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+        <!-- Formatted WhatsApp Message Preview -->
+        <div class="md:col-span-7 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
+              WhatsApp Message Preview (Includes Department)
+            </span>
+            <button
+              type="button"
+              onclick="copyWhatsAppPreview()"
+              class="text-xs font-semibold text-kcon-700 hover:text-kcon-900 underline cursor-pointer"
+            >
+              Copy Text
+            </button>
+          </div>
+          <pre
+            id="wa-message-preview"
+            class="mono-id text-xs leading-relaxed bg-slate-900 text-emerald-100 p-4 rounded-xl border border-slate-800 whitespace-pre-wrap break-words max-h-72 overflow-y-auto"
+          ></pre>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="md:col-span-5 flex flex-col justify-between gap-3 bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-4">
+          <div class="space-y-1">
+            <p class="text-xs font-bold text-kcon-900">WhatsApp Navigation Status</p>
+            <p id="conf-wa-status" class="text-xs text-slate-600 leading-relaxed">
+              If your browser blocked the automatic pop-up or you want to re-open WhatsApp on your phone, tap below.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-2.5 pt-1">
+            <a
+              id="manual-wa-link"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-slate-950 font-bold text-sm shadow transition"
+            >
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.763.461 3.484 1.336 5.004L2 22l5.164-1.355a9.927 9.927 0 004.867 1.242h.004c5.515 0 9.969-4.453 9.969-9.969 0-2.664-1.038-5.169-2.922-7.053A9.903 9.903 0 0012.031 2zm5.822 14.132c-.244.687-1.414 1.312-1.946 1.396-.498.078-1.126.111-1.815-.108-.418-.133-.955-.31-1.639-.605-2.885-1.246-4.769-4.156-4.914-4.349-.145-.193-1.174-1.561-1.174-2.978 0-1.417.742-2.113 1.006-2.402.263-.289.575-.361.767-.361.192 0 .384.002.552.01.177.008.414-.067.648.494.244.588.831 2.028.904 2.174.073.146.122.316.024.509-.098.193-.147.313-.292.482-.146.169-.306.378-.437.508-.146.144-.298.301-.128.59.17.289.756 1.247 1.623 2.019 1.115.994 2.055 1.302 2.344 1.447.289.145.458.121.627-.073.17-.193.724-.844.918-1.133.193-.289.386-.241.651-.145.265.097 1.685.795 1.974.939.289.145.482.217.554.337.073.121.073.7-.171 1.387z"/>
+              </svg>
+              <span>Open WhatsApp Now</span>
+            </a>
+
+            <button
+              type="button"
+              onclick="dismissConfirmation()"
+              class="w-full px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-xs sm:text-sm transition cursor-pointer"
+            >
+              Done &amp; Clear Form
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       WHATSAPP & LOGO SETTINGS MODAL
+       ===================================================================== -->
+  <div
+    id="wa-settings-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="wa-modal-title"
+  >
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-kcon-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img
+            src="images.jfif"
+            alt="KCON Emblem"
+            class="w-8 h-8 rounded-full object-cover bg-white border border-emerald-400"
+            onerror="handleLogoLoadError(this)"
+          />
+          <h3 id="wa-modal-title" class="font-bold text-base">WhatsApp &amp; Portal Alert Settings</h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeWaModal()"
+          class="text-emerald-200 hover:text-white text-lg font-bold px-2 cursor-pointer"
+          aria-label="Close settings"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="wa-phone-input" class="block text-sm font-semibold text-slate-800 mb-1">
+            IT Officer WhatsApp Cell Number
+          </label>
+          <input
+            type="tel"
+            id="wa-phone-input"
+            placeholder="e.g., 03001234567 or 923001234567"
+            class="mono-id w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm"
+          />
+          <p class="text-[11px] text-slate-500 mt-1">
+            Local <span class="mono-id">03XXXXXXXXX</span> numbers automatically convert to international <span class="mono-id">923XXXXXXXXX</span> for WhatsApp.
+          </p>
+        </div>
+
+        <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+          <div>
+            <div class="text-sm font-semibold text-slate-800">Auto-Open WhatsApp on Submit</div>
+            <div class="text-xs text-slate-500">Automatically launch WhatsApp with the complainant's department after submitting.</div>
+          </div>
+          <input type="checkbox" id="wa-auto-open-checkbox" class="w-4 h-4 accent-emerald-700 cursor-pointer" />
+        </label>
+
+        <!-- Custom Logo Override (defaults to images.jfif) -->
+        <div class="pt-2 border-t border-slate-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="logo-override-input" class="text-xs font-bold uppercase tracking-wider text-slate-600">
+              KCON Logo Path / URL (Default: images.jfif)
+            </label>
+            <button
+              type="button"
+              onclick="resetLogoToDefault()"
+              class="text-xs font-semibold text-emerald-700 hover:underline cursor-pointer"
+            >
+              Reset to images.jfif
+            </button>
+          </div>
+          <input
+            type="text"
+            id="logo-override-input"
+            placeholder="images.jfif"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-700 focus:border-emerald-600 outline-none"
+          />
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <span class="text-[11px] text-slate-500">Or browse a local logo image file:</span>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-semibold cursor-pointer transition">
+              <span>Browse File</span>
+              <input
+                type="file"
+                id="logo-file-picker"
+                accept="image/*"
+                onchange="handleLogoFilePick(event)"
+                class="hidden"
+              />
+            </label>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            onclick="closeWaModal()"
+            class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onclick="saveWaSettings()"
+            class="px-5 py-2 rounded-xl bg-kcon-700 hover:bg-kcon-800 text-white text-xs font-bold shadow cursor-pointer"
+          >
+            Save Settings
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC
+       ===================================================================== -->
+  <script>
+    // Storage keys for Step 1 Complaints Portal
+    const STORAGE_TICKETS_KEY = 'kcon_step1_complaints_v2';
+    const STORAGE_WA_KEY = 'kcon_step1_wa_config_v2';
+    const STORAGE_LOGO_KEY = 'kcon_step1_logo_src_v2';
+    const DEFAULT_LOGO_SRC = 'images.jfif';
+    const DEFAULT_WA_PHONE = '923333203051';
+    // IT Complaint Categories tailored for KCON (including Intercom/PABX & CCTV)
+    const CATEGORIES = [
+      {
+        id: 'hardware',
+        label: 'PC / Lab Workstation Hardware',
+        short: 'PC & Lab Hardware',
+        icon: '🖥️',
+        assetPrimaryLabel: 'Workstation / PC ID',
+        assetPrimaryPlaceholder: 'e.g., LAB1-PC-12',
+        assetSecondaryLabel: 'Hardware Model / Component',
+        assetSecondaryPlaceholder: 'e.g., Dell OptiPlex, Monitor, Keyboard, Mouse',
+        symptoms: ['No Display / Black Screen', 'Won’t Power On', 'Slow Boot / Freezing', 'Faulty Keyboard / Mouse', 'USB Port Dead']
+      },
+      {
+        id: 'network',
+        label: 'Wi-Fi / LAN & Internet / Router',
+        short: 'Wi-Fi, LAN & Router',
+        icon: '📶',
+        assetPrimaryLabel: 'AP / Switch Port / Room',
+        assetPrimaryPlaceholder: 'e.g., AP-LAB1 or Switch Port #14',
+        assetSecondaryLabel: 'SSID / IP / Connection Type',
+        assetSecondaryPlaceholder: 'e.g., KCON-Campus Wi-Fi, Cat6 LAN, Router',
+        symptoms: ['No Internet Access', 'Wi-Fi Frequent Drops', 'Weak Signal in Room', 'LAN Cable Unplugged', 'IP / Portal Blocked']
+      },
+      {
+        id: 'software',
+        label: 'Exam Software / OS / Portal Access',
+        short: 'Exam & Portal',
+        icon: '📝',
+        assetPrimaryLabel: 'System ID / Portal Name',
+        assetPrimaryPlaceholder: 'e.g., CBT-PC-07 or Student Exam Portal',
+        assetSecondaryLabel: 'Course / OS / Error Code',
+        assetSecondaryPlaceholder: 'e.g., BSN Mid-Term, Windows 11, Login Error',
+        symptoms: ['Portal Login Failed', 'Exam Browser Stuck', 'Account Locked / Password', 'OS Update / Activation', 'MS Office Issue']
+      },
+      {
+        id: 'peripherals',
+        label: 'Printers / Scanners / Projectors',
+        short: 'Printers & Projectors',
+        icon: '🖨️',
+        assetPrimaryLabel: 'Printer / Projector ID',
+        assetPrimaryPlaceholder: 'e.g., PRN-ADMIN-01 or Hall-A Projector',
+        assetSecondaryLabel: 'Brand / Connection',
+        assetSecondaryPlaceholder: 'e.g., HP LaserJet, Epson HDMI, Paper Jam',
+        symptoms: ['Paper Jam', 'No Display on Projector', 'Toner / Ink Low', 'Scanner Not Detected', 'Printer Offline']
+      },
+      {
+        id: 'power',
+        label: 'UPS / Power / AC',
+        short: 'UPS, Power & AC',
+        icon: '⚡',
+        assetPrimaryLabel: 'UPS / Breaker / AC Unit ID',
+        assetPrimaryPlaceholder: 'e.g., LAB2-UPS-01 or Server Split AC',
+        assetSecondaryLabel: 'Room / Load Status',
+        assetSecondaryPlaceholder: 'e.g., Beeping Alarm, Backup Fail, High Temp',
+        symptoms: ['UPS Continuous Beep', 'Zero Battery Backup', 'AC Not Cooling / Tripping', 'Wall Socket Faulty']
+      },
+      {
+        id: 'pabx',
+        label: 'Intercom / PABX System',
+        short: 'Intercom / PABX',
+        icon: '☎️',
+        assetPrimaryLabel: 'Extension # / Trunk Line',
+        assetPrimaryPlaceholder: 'e.g., Ext. 104 or CO Trunk Line 2',
+        assetSecondaryLabel: 'Handset / Console Model',
+        assetSecondaryPlaceholder: 'e.g., Panasonic Desk Phone, Reception Console',
+        symptoms: ['No Dial Tone', 'Cannot Call Outside / Trunk', 'Incoming Calls Not Ringing', 'Static / One-Way Audio', 'Handset Dead']
+      },
+      {
+        id: 'cctv',
+        label: 'CCTV Cameras / NVR',
+        short: 'CCTV & NVR',
+        icon: '📹',
+        assetPrimaryLabel: 'Camera ID / NVR Channel #',
+        assetPrimaryPlaceholder: 'e.g., CAM-06 / NVR-1 Ch #6',
+        assetSecondaryLabel: 'Location / Recording Status',
+        assetSecondaryPlaceholder: 'e.g., Main Gate, Corridor, Playback Gap',
+        symptoms: ['Video Loss / No Signal', 'Camera Offline / No Power', 'Blurry / Night Vision Fault', 'Recording / Playback Missing', 'Monitor Blank']
+      },
+      {
+        id: 'other',
+        label: 'Other IT Issue',
+        short: 'Other IT Issue',
+        icon: '🛠️',
+        assetPrimaryLabel: 'Device / Equipment Name',
+        assetPrimaryPlaceholder: 'e.g., Biometric Attendance / Audio System',
+        assetSecondaryLabel: 'Serial / Tag / Location Detail',
+        assetSecondaryPlaceholder: 'e.g., Ground Floor Corridor',
+        symptoms: ['Needs Inspection', 'Audio / Mic Issue', 'Biometric Device Fault', 'Urgent Assistance']
+      }
+    ];
+
+    let selectedCategoryId = 'hardware';
+    let selectedPriority = 'Medium';
+    let complaints = [];
+    let latestTicket = null;
+    let waConfig = {
+      phone: DEFAULT_WA_PHONE,
+      autoOpen: true
+    };
+
+    // Initialize portal on DOM ready
+    document.addEventListener('DOMContentLoaded', () => {
+      loadLogoPreference();
+      loadWaConfig();
+      loadComplaints();
+      renderCategories();
+      applyCategoryToForm(selectedCategoryId);
+      onRoleChange();
+      onDepartmentChange();
+      renderRecentComplaints();
+    });
+
+    // =====================================================================
+    // LOGO HANDLING (DEFAULTS TO images.jfif WITH FALLBACK)
+    // =====================================================================
+    function loadLogoPreference() {
+      try {
+        const savedSrc = localStorage.getItem(STORAGE_LOGO_KEY);
+        const srcToUse = savedSrc && savedSrc.trim() ? savedSrc.trim() : DEFAULT_LOGO_SRC;
+        applyLogoSource(srcToUse);
+        const input = document.getElementById('logo-override-input');
+        if (input) input.value = srcToUse;
+      } catch (e) {
+        applyLogoSource(DEFAULT_LOGO_SRC);
+      }
+    }
+
+    function applyLogoSource(src) {
+      document.querySelectorAll('img[alt*="KCON"], img[alt*="Karachi College of Nursing"]').forEach(img => {
+        img.src = src;
+      });
+    }
+
+    function handleLogoLoadError(imgEl) {
+      if (imgEl.dataset.fallbackApplied) return;
+      imgEl.dataset.fallbackApplied = '1';
+      // Clean inline SVG crest fallback if local file is missing during preview
+      const svgFallback = encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="48" fill="#065f46" stroke="#10b981" stroke-width="3"/>
+          <text x="50" y="45" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="16" font-weight="bold">KCON</text>
+          <text x="50" y="64" text-anchor="middle" fill="#a7f3d0" font-family="Arial, sans-serif" font-size="9">NURSING</text>
+        </svg>
+      `);
+      imgEl.src = `data:image/svg+xml,${svgFallback}`;
+    }
+
+    function handleLogoFilePick(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target && e.target.result ? String(e.target.result) : '';
+        if (!dataUrl) return;
+        const input = document.getElementById('logo-override-input');
+        if (input) input.value = dataUrl;
+        applyLogoSource(dataUrl);
+        try {
+          localStorage.setItem(STORAGE_LOGO_KEY, dataUrl);
+        } catch (err) {
+          console.error('Could not persist selected logo file:', err);
+        }
+        showToast(`Loaded logo file: ${file.name}`);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetLogoToDefault() {
+      try {
+        localStorage.removeItem(STORAGE_LOGO_KEY);
+      } catch (e) {}
+      const input = document.getElementById('logo-override-input');
+      if (input) input.value = DEFAULT_LOGO_SRC;
+      const filePicker = document.getElementById('logo-file-picker');
+      if (filePicker) filePicker.value = '';
+      applyLogoSource(DEFAULT_LOGO_SRC);
+      showToast('Logo reset to images.jfif');
+    }
+
+    // =====================================================================
+    // WHATSAPP NUMBER NORMALIZATION & SETTINGS
+    // =====================================================================
+    function normalizePhone(rawPhone) {
+      const digits = String(rawPhone || '').replace(/\D/g, '');
+      if (!digits) return '';
+      // Convert 03XXXXXXXXX (11 digits) to 923XXXXXXXXX
+      if (digits.startsWith('03') && digits.length === 11) {
+        return '92' + digits.slice(1);
+      }
+      return digits;
+    }
+
+    function formatDisplayPhone(normalized) {
+      const digits = normalizePhone(normalized) || DEFAULT_WA_PHONE;
+      if (digits.startsWith('92') && digits.length === 12) {
+        const local03 = '0' + digits.slice(2);
+        const intl = `+${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5)}`;
+        return `${local03} (${intl})`;
+      }
+      return '+' + digits;
+    }
+
+    function loadWaConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_WA_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          waConfig.phone = normalizePhone(parsed.phone || DEFAULT_WA_PHONE) || DEFAULT_WA_PHONE;
+          waConfig.autoOpen = typeof parsed.autoOpen === 'boolean' ? parsed.autoOpen : true;
+        } else {
+          waConfig.phone = DEFAULT_WA_PHONE;
+          waConfig.autoOpen = true;
+        }
+      } catch (e) {
+        console.error('Error loading WhatsApp config:', e);
+        waConfig.phone = DEFAULT_WA_PHONE;
+      }
+      updateWaHeaderBadge();
+    }
+
+    function updateWaHeaderBadge() {
+      const displayPhone = formatDisplayPhone(waConfig.phone);
+      document.getElementById('header-wa-number').textContent = displayPhone;
+      document.getElementById('submit-target-phone').textContent = displayPhone;
+      const modeBadge = document.getElementById('header-wa-mode');
+      modeBadge.textContent = waConfig.autoOpen ? 'Auto ON' : 'Manual';
+      modeBadge.className = waConfig.autoOpen
+        ? 'text-[11px] px-1.5 py-0.5 rounded bg-emerald-500/30 text-emerald-100 font-semibold'
+        : 'text-[11px] px-1.5 py-0.5 rounded bg-amber-400/25 text-amber-200 font-semibold';
+    }
+
+    function openWaModal() {
+      const digits = normalizePhone(waConfig.phone) || DEFAULT_WA_PHONE;
+      const local03 = digits.startsWith('92') && digits.length === 12 ? '0' + digits.slice(2) : digits;
+      document.getElementById('wa-phone-input').value = local03;
+      document.getElementById('wa-auto-open-checkbox').checked = waConfig.autoOpen;
+      const logoInput = document.getElementById('logo-override-input');
+      try {
+        logoInput.value = localStorage.getItem(STORAGE_LOGO_KEY) || DEFAULT_LOGO_SRC;
+      } catch (e) {
+        logoInput.value = DEFAULT_LOGO_SRC;
+      }
+      const modal = document.getElementById('wa-settings-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeWaModal() {
+      const modal = document.getElementById('wa-settings-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveWaSettings() {
+      const rawInput = document.getElementById('wa-phone-input').value.trim();
+      const normalized = normalizePhone(rawInput);
+      if (!normalized || normalized.length < 10) {
+        showToast('Please enter a valid WhatsApp number (e.g., 03333203051 or +923333203051).');
+        return;
+      }
+
+      waConfig.phone = normalized;
+      waConfig.autoOpen = document.getElementById('wa-auto-open-checkbox').checked;
+
+      const logoVal = (document.getElementById('logo-override-input').value || '').trim();
+      try {
+        localStorage.setItem(STORAGE_WA_KEY, JSON.stringify(waConfig));
+        if (logoVal && logoVal !== DEFAULT_LOGO_SRC) {
+          localStorage.setItem(STORAGE_LOGO_KEY, logoVal);
+          applyLogoSource(logoVal);
+        } else {
+          localStorage.removeItem(STORAGE_LOGO_KEY);
+          applyLogoSource(DEFAULT_LOGO_SRC);
+        }
+      } catch (e) {
+        console.error('Error saving settings:', e);
+      }
+
+      updateWaHeaderBadge();
+      closeWaModal();
+      showToast(`WhatsApp alert target updated to ${formatDisplayPhone(normalized)}`);
+    }
+
+    // =====================================================================
+    // FORM INTERACTIONS: ROLE, DEPARTMENT, CATEGORY, PRIORITY
+    // =====================================================================
+    function loadComplaints() {
+      try {
+        const raw = localStorage.getItem(STORAGE_TICKETS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          complaints = Array.isArray(parsed) ? parsed : [];
+        } else {
+          complaints = [];
+        }
+      } catch (e) {
+        console.error('Failed to load complaints from localStorage:', e);
+        complaints = [];
+      }
+    }
+
+    function saveComplaints() {
+      try {
+        localStorage.setItem(STORAGE_TICKETS_KEY, JSON.stringify(complaints));
+      } catch (e) {
+        console.error('Failed to save complaints to localStorage:', e);
+        showToast('Browser storage full — ticket shown on screen, but could not save locally.');
+      }
+    }
+
+    function onDepartmentChange() {
+      const select = document.getElementById('departmentSelect');
+      const customWrap = document.getElementById('custom-department-wrap');
+      const customInput = document.getElementById('customDepartment');
+      if (!select || !customWrap) return;
+
+      if (select.value === 'CUSTOM') {
+        customWrap.classList.remove('hidden');
+        if (customInput) customInput.focus();
+      } else {
+        customWrap.classList.add('hidden');
+      }
+    }
+
+    function getSelectedDepartment() {
+      const select = document.getElementById('departmentSelect');
+      if (!select) return '';
+      if (select.value === 'CUSTOM') {
+        const customInput = document.getElementById('customDepartment');
+        return customInput ? customInput.value.trim() : '';
+      }
+      return select.value.trim();
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById('category-grid');
+      if (!grid) return;
+
+      grid.innerHTML = CATEGORIES.map(cat => {
+        const isActive = cat.id === selectedCategoryId;
+        const activeClasses = isActive
+          ? 'border-2 border-emerald-600 bg-emerald-50 text-emerald-950 shadow-xs'
+          : 'border border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50';
+
+        return `
+          <button
+            type="button"
+            role="option"
+            aria-selected="${isActive}"
+            onclick="selectCategory('${cat.id}')"
+            class="flex items-center gap-2.5 p-3 rounded-xl text-left transition cursor-pointer ${activeClasses}"
+          >
+            <span class="text-lg shrink-0" aria-hidden="true">${cat.icon}</span>
+            <span class="text-xs font-bold leading-snug">${escapeHtml(cat.short)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(categoryId) {
+      selectedCategoryId = categoryId;
+      renderCategories();
+      applyCategoryToForm(categoryId);
+    }
+
+    function applyCategoryToForm(categoryId) {
+      const cat = CATEGORIES.find(c => c.id === categoryId) || CATEGORIES[0];
+      const pill = document.getElementById('active-category-pill');
+      const primaryLabel = document.getElementById('assetPrimaryLabel');
+      const primaryInput = document.getElementById('assetPrimary');
+      const secondaryLabel = document.getElementById('assetSecondaryLabel');
+      const secondaryInput = document.getElementById('assetSecondary');
+      const chipsWrap = document.getElementById('symptom-chips');
+
+      if (pill) pill.textContent = cat.label;
+      if (primaryLabel) primaryLabel.textContent = cat.assetPrimaryLabel;
+      if (primaryInput) primaryInput.placeholder = cat.assetPrimaryPlaceholder;
+      if (secondaryLabel) secondaryLabel.textContent = cat.assetSecondaryLabel;
+      if (secondaryInput) secondaryInput.placeholder = cat.assetSecondaryPlaceholder;
+
+      if (chipsWrap) {
+        chipsWrap.innerHTML = cat.symptoms.map(sym => `
+          <button
+            type="button"
+            onclick="appendSymptomTag(${JSON.stringify(sym)})"
+            class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-400 text-[11px] font-semibold text-slate-700 hover:text-emerald-900 transition cursor-pointer"
+          >
+            + ${escapeHtml(sym)}
+          </button>
+        `).join('');
+      }
+    }
+
+    function appendSymptomTag(symptomText) {
+      const descEl = document.getElementById('description');
+      if (!descEl) return;
+      const current = descEl.value.trim();
+      if (!current) {
+        descEl.value = symptomText;
+      } else if (!current.toLowerCase().includes(symptomText.toLowerCase())) {
+        descEl.value = `${current} — ${symptomText}`;
+      }
+      descEl.focus();
+    }
+
+    function selectPriority(prio) {
+      selectedPriority = prio;
+      const styles = {
+        Low: 'px-3 py-2 rounded-xl border-2 border-slate-600 bg-slate-100 text-slate-900 text-xs font-bold transition cursor-pointer',
+        Medium: 'px-3 py-2 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-900 text-xs font-bold transition cursor-pointer',
+        High: 'px-3 py-2 rounded-xl border-2 border-orange-500 bg-orange-50 text-orange-900 text-xs font-bold transition cursor-pointer',
+        Critical: 'px-3 py-2 rounded-xl border-2 border-rose-600 bg-rose-50 text-rose-900 text-xs font-bold transition cursor-pointer'
+      };
+      const defaultClass = 'px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:border-slate-300 transition cursor-pointer';
+      const hints = {
+        Low: 'Minor issue; logged for routine IT maintenance.',
+        Medium: 'Standard department issue; addressed during regular IT rounds.',
+        High: 'Impacting daily office, intercom/PABX, or CCTV operations.',
+        Critical: 'Urgent exam/lab stoppage, server/UPS alert, or major outage.'
+      };
+
+      document.querySelectorAll('.prio-btn').forEach(btn => {
+        const isSelected = btn.dataset.prio === prio;
+        btn.className = isSelected ? (styles[prio] || styles.Medium) : defaultClass;
+      });
+
+      const hintEl = document.getElementById('priority-hint');
+      if (hintEl) hintEl.textContent = hints[prio] || hints.Medium;
+    }
+
+    function generateTicketId() {
+      const year = new Date().getFullYear();
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `KCON-IT-${year}-${rand}`;
+    }
+
+    function formatTimestamp(dateObj) {
+      return dateObj.toLocaleString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      });
+    }
+
+    function onRoleChange() {
+      const selected = document.querySelector('input[name="reporterRole"]:checked');
+      const role = selected ? selected.value : 'Faculty / Admin Staff';
+
+      // Highlight selected role card
+      document.querySelectorAll('.role-option').forEach(label => {
+        const isSelected = label.dataset.role === role;
+        label.className = isSelected
+          ? 'relative flex items-start gap-3 p-3.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/60 cursor-pointer transition role-option'
+          : 'relative flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 cursor-pointer transition role-option';
+      });
+    }
+
+    function buildWhatsAppMessage(ticket) {
+      const assetLine = ticket.assetSecondary
+        ? `${ticket.assetPrimary || 'N/A'} (${ticket.assetSecondary})`
+        : (ticket.assetPrimary || 'Not specified');
+      const reporterLine = ticket.fullName
+        ? `${ticket.fullName} (${ticket.role})`
+        : ticket.role;
+
+      return [
+        `🏥 *KCON IT COMPLAINT ALERT*`,
+        `• *Ticket ID:* ${ticket.id}`,
+        `• *Department:* ${ticket.department}`,
+        `• *Submitted By:* ${reporterLine}`,
+        `• *Contact / Ext:* ${ticket.contactInfo}`,
+        `• *Category:* ${ticket.category}`,
+        `• *Asset / Ext / Cam:* ${assetLine}`,
+        `• *Priority:* ${ticket.priority}`,
+        `• *Issue:* ${ticket.description}`,
+        `• *Time:* ${ticket.createdAt}`
+      ].join('\n');
+    }
+
+    function buildWhatsAppUrl(ticket) {
+      const phone = normalizePhone(waConfig.phone) || DEFAULT_WA_PHONE;
+      const text = encodeURIComponent(buildWhatsAppMessage(ticket));
+      return `https://wa.me/${phone}?text=${text}`;
+    }
+
+    function launchWhatsAppForTicket(ticket) {
+      const url = buildWhatsAppUrl(ticket);
+      const win = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        // Fallback if pop-up window was blocked by browser
+        window.location.href = url;
+      }
+    }
+
+    function handleFormSubmit(event) {
+      event.preventDefault();
+
+      const roleEl = document.querySelector('input[name="reporterRole"]:checked');
+      const role = roleEl ? roleEl.value : 'Faculty / Admin Staff';
+      const department = getSelectedDepartment();
+      const fullName = document.getElementById('fullName').value.trim();
+      const contactInfo = document.getElementById('contactInfo').value.trim();
+      const assetPrimary = document.getElementById('assetPrimary').value.trim();
+      const assetSecondary = document.getElementById('assetSecondary').value.trim();
+      const description = document.getElementById('description').value.trim();
+      const catObj = CATEGORIES.find(c => c.id === selectedCategoryId) || CATEGORIES[0];
+
+      if (!department) {
+        showToast('Please select or specify your Department / Wing.');
+        return;
+      }
+      if (!contactInfo) {
+        showToast('Please provide a mobile number or intercom extension.');
+        document.getElementById('contactInfo').focus();
+        return;
+      }
+      if (!description) {
+        showToast('Please describe the IT complaint.');
+        document.getElementById('description').focus();
+        return;
+      }
+
+      const now = new Date();
+      const ticket = {
+        id: generateTicketId(),
+        createdAt: formatTimestamp(now),
+        timestamp: now.getTime(),
+        role,
+        department,
+        fullName,
+        contactInfo,
+        category: catObj.label,
+        assetPrimary,
+        assetSecondary,
+        priority: selectedPriority,
+        description
+      };
+
+      complaints.unshift(ticket);
+      saveComplaints();
+      latestTicket = ticket;
+
+      showConfirmationPanel(ticket);
+      renderRecentComplaints();
+
+      if (waConfig.autoOpen) {
+        launchWhatsAppForTicket(ticket);
+        showToast(`Ticket ${ticket.id} saved — opening WhatsApp (${ticket.department})`);
+      } else {
+        showToast(`Ticket ${ticket.id} saved — click "Open WhatsApp Now" to send`);
+      }
+    }
+
+    function showConfirmationPanel(ticket) {
+      const modal = document.getElementById('confirmation-modal');
+      document.getElementById('conf-ticket-badge').textContent = ticket.id;
+      document.getElementById('conf-subtitle').textContent =
+        `Department: ${ticket.department} • Target WhatsApp: ${formatDisplayPhone(waConfig.phone)}`;
+      document.getElementById('wa-message-preview').textContent = buildWhatsAppMessage(ticket);
+      document.getElementById('manual-wa-link').href = buildWhatsAppUrl(ticket);
+      document.getElementById('conf-wa-status').textContent = waConfig.autoOpen
+        ? `WhatsApp was triggered for ${formatDisplayPhone(waConfig.phone)} with "${ticket.department}" included.`
+        : `Auto-open is off. Tap below to launch WhatsApp to ${formatDisplayPhone(waConfig.phone)}.`;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function dismissConfirmation() {
+      const modal = document.getElementById('confirmation-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      resetComplaintForm();
+    }
+
+    function resetComplaintForm() {
+      document.getElementById('complaint-form').reset();
+      document.getElementById('custom-department-wrap').classList.add('hidden');
+      selectedCategoryId = 'hardware';
+      selectedPriority = 'Medium';
+      renderCategories();
+      applyCategoryToForm(selectedCategoryId);
+      selectPriority(selectedPriority);
+      onRoleChange();
+    }
+
+    function copyWhatsAppPreview() {
+      if (!latestTicket) return;
+      const text = buildWhatsAppMessage(latestTicket);
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('WhatsApp message copied to clipboard');
+      } catch (e) {
+        showToast('Could not copy text automatically');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function resendTicketById(ticketId) {
+      const found = complaints.find(t => t.id === ticketId);
+      if (!found) return;
+      latestTicket = found;
+      showConfirmationPanel(found);
+      launchWhatsAppForTicket(found);
+      showToast(`Launching WhatsApp for ${found.id} (${found.department})`);
+    }
+
+    // =====================================================================
+    // RECENT SUBMISSIONS RENDERING & UTILITIES
+    // =====================================================================
+    function renderRecentComplaints() {
+      const badge = document.getElementById('recent-count-badge');
+      const list = document.getElementById('recent-submissions-list');
+      badge.textContent = `${complaints.length} Logged`;
+
+      if (complaints.length === 0) {
+        list.innerHTML = `
+          <div class="py-6 text-center text-xs sm:text-sm text-slate-400">
+            No complaints submitted yet on this device. Fill out the form above to test instant WhatsApp dispatch.
+          </div>
+        `;
+        return;
+      }
+
+      const prioColors = {
+        Low: 'bg-slate-100 text-slate-700 border-slate-200',
+        Medium: 'bg-amber-50 text-amber-800 border-amber-200',
+        High: 'bg-orange-50 text-orange-800 border-orange-200',
+        Critical: 'bg-rose-50 text-rose-800 border-rose-200'
+      };
+
+      list.innerHTML = complaints.slice(0, 6).map(t => `
+        <div class="py-3.5 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="mono-id text-xs font-bold text-kcon-800">${escapeHtml(t.id)}</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-200">
+                ${escapeHtml(t.department)}
+              </span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${prioColors[t.priority] || prioColors.Medium}">
+                ${escapeHtml(t.priority)}
+              </span>
+              <span class="text-[11px] text-slate-400">${escapeHtml(t.createdAt)}</span>
+            </div>
+            <p class="text-xs sm:text-sm font-medium text-slate-800 truncate">
+              <span class="font-bold text-slate-900">${escapeHtml(t.category)}:</span> ${escapeHtml(t.description)}
+            </p>
+            <p class="text-[11px] text-slate-500">
+              ${t.fullName ? `By <strong>${escapeHtml(t.fullName)}</strong> (${escapeHtml(t.role)}) • ` : `Role: <strong>${escapeHtml(t.role)}</strong> • `}Contact: ${escapeHtml(t.contactInfo)}
+              ${t.assetPrimary ? ` • Asset: <span class="mono-id">${escapeHtml(t.assetPrimary)}</span>` : ''}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onclick="resendTicketById('${t.id}')"
+            class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 text-emerald-950 border border-emerald-500/30 text-xs font-bold transition cursor-pointer"
+          >
+            <span>Send WhatsApp</span>
+            <span>↗</span>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast-anim pointer-events-auto max-w-sm bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-xl border border-emerald-500/40 flex items-center gap-2.5';
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        <span>${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3400);
+    }
+  </script>
+</body>
+</html>
